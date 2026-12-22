@@ -1,1 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#91e2f4"/><path d="M70 270a186 186 0 0 1 372 0" fill="none" stroke="#ff5e75" stroke-width="42" stroke-linecap="round"/><path d="M112 270a144 144 0 0 1 288 0" fill="none" stroke="#ffad42" stroke-width="38" stroke-linecap="round"/><path d="M154 270a102 102 0 0 1 204 0" fill="none" stroke="#ffe36e" stroke-width="34" stroke-linecap="round"/><rect x="92" y="280" width="328" height="150" rx="48" fill="#fff"/><text x="256" y="380" text-anchor="middle" font-family="Arial,sans-serif" font-size="100" font-weight="900" fill="#29344e">P</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#7adcf4"/><stop offset="1" stop-color="#b8f3e4"/></linearGradient>
+ <linearGradient id="land" x2="0" y2="1"><stop stop-color="#8be66f"/><stop offset="1" stop-color="#36bf91"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="9" stdDeviation="8" flood-color="#326d83" flood-opacity=".25"/></filter>
+</defs>
+<rect width="512" height="512" rx="112" fill="url(#sky)"/>
+<circle cx="405" cy="104" r="38" fill="#fff4a8"/>
+<path d="M42 230a214 214 0 0 1 428 0" fill="none" stroke="#ff6f91" stroke-width="25" stroke-linecap="round"/>
+<path d="M72 230a184 184 0 0 1 368 0" fill="none" stroke="#ffbd59" stroke-width="22" stroke-linecap="round"/>
+<path d="M102 230a154 154 0 0 1 308 0" fill="none" stroke="#fff18a" stroke-width="20" stroke-linecap="round"/>
+<path d="M132 230a124 124 0 0 1 248 0" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round"/>
+<g fill="#fff"><path d="M83 143c0-17 14-30 31-30 9-20 39-20 48 0 19-3 33 10 33 27 0 16-13 28-30 28H111c-16 0-28-10-28-25z"/><path d="M291 91c0-13 11-23 24-23 7-15 30-15 37 0 15-2 26 8 26 21 0 13-10 22-23 22h-42c-12 0-22-8-22-20z"/></g>
+<g filter="url(#shadow)">
+ <path d="M70 333c22-62 80-100 186-100s164 38 186 100l-31 76c-7 18-23 29-43 29H144c-20 0-36-11-43-29z" fill="url(#land)" stroke="#fff" stroke-width="10"/>
+ <path d="M193 275l63-54 63 54v82H193z" fill="#ff8aa5" stroke="#fff" stroke-width="9" stroke-linejoin="round"/>
+ <path d="M179 278l77-68 77 68" fill="none" stroke="#fff" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+ <rect x="238" y="306" width="37" height="51" rx="17" fill="#fff2b2"/>
+ <rect x="207" y="292" width="22" height="22" rx="6" fill="#a8e8ff"/>
+ <rect x="283" y="292" width="22" height="22" rx="6" fill="#a8e8ff"/>
+ <path d="M113 350h287" stroke="#d9ffad" stroke-width="12" stroke-linecap="round"/>
+</g>
+<g fill="#fff"><path d="M112 256l7 17 18 1-14 11 5 17-16-10-15 10 5-17-14-11 18-1z"/><path d="M395 250l6 14 15 1-12 9 4 15-13-9-13 9 4-15-12-9 15-1z"/></g>
+<text x="256" y="475" text-anchor="middle" font-family="Arial,sans-serif" font-size="43" font-weight="900" letter-spacing="1" fill="#fff" stroke="#238c8a" stroke-width="2" paint-order="stroke">PLAYTOPIA</text>
+</svg>
