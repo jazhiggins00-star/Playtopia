@@ -134,7 +134,7 @@ document.querySelector('#prizes').onclick=()=>openPanel('🎁 Prize Shop','Swap 
  {label:'💫 6 shiny stars',button:'Buy · 20 🪙',action:()=>{if(coins<20){toast('🪙 You need 20 coins!');return}coins-=20;score+=6;updateWallet();document.querySelector('#score').textContent=score;toast('💫 You got 6 stars!')}}
 ]);
 const garageBtn=document.querySelector('#garageBtn'),driveBtn=document.querySelector('#driveBtn');
-function openGarage(){openPanel('🚗 Playtopia Garage','Buy a car with coins, then take it for a drive around town!',carCatalog.map(car=>({label:car.name+' · '+(car.cost?car.cost+' coins':'FREE')+(ownedCars.includes(car.id)?' · Owned':''),button:ownedCars.includes(car.id)?(selectedCar===car.id?'Selected ✓':'Select'):'Buy 🪙'+car.cost,action:()=>{if(!ownedCars.includes(car.id)){if(coins<car.cost){toast('🪙 You need '+(car.cost-coins)+' more coins!');return}coins-=car.cost;ownedCars.push(car.id);updateWallet();toast('🎉 You bought '+car.name+'!')}selectedCar=car.id;makeCar();
+function openGarage(){openPanel('🚗 Playtopia Garage','Buy a car with coins, then take it for a drive around town!',carCatalog.map(car=>({label:car.name+' · '+(car.cost?car.cost+' coins':'FREE')+(ownedCars.includes(car.id)?' · Owned':''),button:ownedCars.includes(car.id)?(selectedCar===car.id?'Selected ✓':'Select'):'Buy 🪙'+car.cost,action:()=>{if(!ownedCars.includes(car.id)){if(coins<car.cost){toast('🪙 You need '+(car.cost-coins)+' more coins!');return}coins-=car.cost;ownedCars.push(car.id);updateWallet();toast('🎉 You bought '+car.name+'!')}selectedCar=car.id;makeCar();syncCar();saveGame();panel.style.display='none'}})));}
 const areaBtn=document.querySelector('#areaBtn');
 const gameAreas=[
  {id:'beach',name:'🏖️ Sunny Beach',level:3,x:43,z:0,ground:'#f7d98a',sky:'#8de7f5',accent:'#ff9d7a'},
@@ -174,7 +174,6 @@ function travelArea(target){
  if(driving&&carObject)syncCar();saveGame();
 }
 areaBtn.onclick=()=>{if(currentArea==='town'){const near=gameAreas.filter(a=>Math.hypot(player.position.x-a.x,player.position.z-a.z)<18);const area=near[0];if(area)travelArea(area.id);else if(Math.hypot(player.position.x-25,player.position.z-23)<7)travelArea('town');else openPanel('🌀 World Portals','Explore new places as you level up!',gameAreas.map(a=>({label:a.name+' · Level '+a.level,button:playerLevel>=a.level?'Explore':'🔒 Locked',action:()=>travelArea(a.id)})))}else travelArea('town')};
-syncCar();saveGame();panel.style.display='none'}})));}
 garageBtn.onclick=openGarage;driveBtn.onclick=()=>{if(!ownedCars.length){openGarage();return}driving=!driving;syncCar();driveBtn.textContent=driving?'🚶 Get out of car':'🚙 Drive car';toast(driving?'🚗 Vroom! You are driving!':'🚶 Back on foot!');saveGame()};
 document.querySelector('#jobBoardBtn').onclick=()=>document.querySelector('#jobs').click();
 document.querySelector('#jobs').onclick=()=>openPanel('💼 Town Jobs','Choose a job, complete the task and earn coins!',[
