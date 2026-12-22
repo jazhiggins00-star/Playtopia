@@ -28,7 +28,9 @@ jobs:
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
+          name: github-pages
           path: .
+          retention-days: 1
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
