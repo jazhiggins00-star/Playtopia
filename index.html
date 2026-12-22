@@ -187,16 +187,43 @@ function addFurniture(item,g,index){
  if(item.id==='bookcase'){cube(1.5,2,.45,item.color,0,1,0,obj);for(let j=0;j<3;j++)cube(1.3,.12,.5,'#f3d8a1',0,.5+j*.55,.25,obj);for(let j=0;j<6;j++)cube(.16,.38,.12,['#ff8eb3','#8bbcff','#a5e7c5'][j%3],-.5+(j%3)*.42,.78+Math.floor(j/3)*.55,.31,obj)}
  if(item.id==='plant'){cube(.65,.5,.65,'#d58b70',0,.25,0,obj);for(let j=0;j<4;j++){const leaf=new T.Mesh(new T.ConeGeometry(.2,.85,7),mat(item.color));leaf.position.set(Math.sin(j*1.57)*.2,.9,Math.cos(j*1.57)*.2);obj.add(leaf)}}
  if(item.id==='teddy'){const body=new T.Mesh(new T.SphereGeometry(.48,12,10),mat(item.color));body.position.y=.55;obj.add(body);for(const a of [-.3,.3]){const ear=new T.Mesh(new T.SphereGeometry(.18,10,8),mat(item.color));ear.position.set(a,.98,0);obj.add(ear)}}
- obj.position.set(x,0,z);g.add(obj);furnitureObjects.push(obj);
+ obj.position.set(Number.isFinite(item.x)?item.x:x,0,Number.isFinite(item.z)?item.z:z);g.add(obj);furnitureObjects.push(obj);
 }
 // Drag furniture around the room with a finger or mouse.
 const furnitureRay=new T.Raycaster(),furniturePointer=new T.Vector2(),furnitureFloor=new T.Plane(new T.Vector3(0,1,0),0),furnitureHit=new T.Vector3();
 function furniturePoint(e){const r=renderer.domElement.getBoundingClientRect();furniturePointer.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);furnitureRay.setFromCamera(furniturePointer,camera);return furnitureRay.ray.intersectPlane(furnitureFloor,furnitureHit)?furnitureHit.clone():null}
 renderer.domElement.addEventListener('pointerdown',e=>{if(!inside||!interior)return;const r=renderer.domElement.getBoundingClientRect();furniturePointer.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);furnitureRay.setFromCamera(furniturePointer,camera);const hits=furnitureRay.intersectObjects(furnitureObjects,true);if(!hits.length)return;let obj=hits[0].object;while(obj.parent&&!furnitureObjects.includes(obj))obj=obj.parent;if(!furnitureObjects.includes(obj))return;dragFurniture=obj;renderer.domElement.setPointerCapture(e.pointerId);toast('🪑 Move it anywhere in your room!')});
 renderer.domElement.addEventListener('pointermove',e=>{if(!dragFurniture||!inside)return;const p=furniturePoint(e);if(p){dragFurniture.position.x=T.MathUtils.clamp(p.x,-4.7,4.7);dragFurniture.position.z=T.MathUtils.clamp(p.z,-4.7,4.7)}});
-function stopFurnitureDrag(){dragFurniture=null}renderer.domElement.addEventListener('pointerup',stopFurnitureDrag);renderer.domElement.addEventListener('pointercancel',stopFurnitureDrag);
+function stopFurnitureDrag(){if(dragFurniture){const index=furnitureObjects.indexOf(dragFurniture);if(index>=0&&furnitureInventory[index]){furnitureInventory[index].x=dragFurniture.position.x;furnitureInventory[index].z=dragFurniture.position.z}saveGame()}dragFurniture=null}renderer.domElement.addEventListener('pointerup',stopFurnitureDrag);renderer.domElement.addEventListener('pointercancel',stopFurnitureDrag);
 document.querySelector('#furnitureBtn').onclick=()=>openPanel('🛋️ Home Furniture','Spend your coins on lovely things for your home!',furnitureCatalog.map(item=>({label:item.name+' · '+item.cost+' coins',button:'Buy 🪙'+item.cost,action:()=>{if(coins<item.cost){toast('🪙 You need '+(item.cost-coins)+' more coins!');return}coins-=item.cost;furnitureInventory.push(item);updateWallet();if(inside&&interior)addFurniture(item,interior,furnitureInventory.length-1);toast('🎉 '+item.name+' added to your furniture!');panel.style.display='none'}})));
 
+// Save Playtopia progress on this device.
+const SAVE_KEY='playtopia-save-v1';
+function saveGame(){
+ try{
+  const data={score,coins,player:{x:player.position.x,z:player.position.z},outfitIndex,petType,unlockedPets:[...unlockedPets],furniture:furnitureInventory.map(item=>({...item})),stars:stars.map(s=>({x:s.position.x,y:s.position.y,z:s.position.z}))};
+  localStorage.setItem(SAVE_KEY,JSON.stringify(data));
+ }catch(e){console.warn('Could not save Playtopia progress',e)}
+}
+function loadGame(){
+ try{
+  const raw=localStorage.getItem(SAVE_KEY);if(!raw)return;
+  const data=JSON.parse(raw);if(!data||typeof data!=='object')return;
+  score=Math.max(0,Number(data.score)||0);coins=Math.max(0,Number(data.coins)||0);
+  document.querySelector('#score').textContent=score;updateWallet();
+  if(data.player){player.position.x=T.MathUtils.clamp(Number(data.player.x)||0,-30,30);player.position.z=T.MathUtils.clamp(Number(data.player.z)||4,-32,32)}
+  if(Number.isInteger(data.outfitIndex)&&data.outfitIndex>=0&&data.outfitIndex<outfits.length)setOutfit(data.outfitIndex);
+  if(Array.isArray(data.unlockedPets)){unlockedPets.clear();data.unlockedPets.filter(x=>['Puppy','Kitty','Bunny'].includes(x)).forEach(x=>unlockedPets.add(x));unlockedPets.add('Puppy')}
+  if(['Puppy','Kitty','Bunny'].includes(data.petType)&&unlockedPets.has(data.petType)){scene.remove(pet);petType=data.petType;pet=makePet(petType)}
+  if(Array.isArray(data.furniture)){furnitureInventory.splice(0,furnitureInventory.length,...data.furniture.filter(x=>furnitureCatalog.some(item=>item.id===x.id)).map(x=>({...furnitureCatalog.find(item=>item.id===x.id),x:Number.isFinite(x.x)?x.x:undefined,z:Number.isFinite(x.z)?x.z:undefined})))}
+  if(Array.isArray(data.stars)){stars.forEach(s=>scene.remove(s));stars.length=0;data.stars.slice(0,40).forEach(p=>{const s=new T.Mesh(sg,sm);s.position.set(Number(p.x)||0,Number(p.y)||1,Number(p.z)||0);scene.add(s);stars.push(s)})}
+  toast('💾 Welcome back! Your progress is saved.');
+ }catch(e){console.warn('Could not load Playtopia save',e)}
+}
+loadGame();
+addEventListener('pagehide',saveGame);
+addEventListener('beforeunload',saveGame);
+setInterval(saveGame,3000);
 // Bluetooth / USB gamepad support (standard browser Gamepad API).
 let activePad=null,previousButtons=[],cameraYaw=0,cameraPitch=.62,cameraLookX=0,cameraLookY=0;
 function setControllerStatus(message,show=true){const el=document.querySelector('#controllerStatus');el.textContent=message;el.style.display=show?'block':'none'}
