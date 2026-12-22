@@ -40,12 +40,10 @@ const body=cube(.82,.92,.48,'#ff91ba',0,1.25,0,player);
 const head=cube(.82,.82,.72,'#ffd4b5',0,2.12,0,player);
 cube(.9,.24,.82,'#51445c',0,2.56,-.02,player);
 cube(.34,.22,.78,'#51445c',-.24,2.43,.12,player);cube(.34,.22,.78,'#51445c',.24,2.43,.12,player);
-// Friendly face on both sides, so it stays visible when the character turns.
-for(const side of [-1,1]){
- for(const x of [-.19,.19]){const eye=new T.Mesh(new T.SphereGeometry(.06,12,10),mat('#29344e'));eye.position.set(x,2.2,side*.371);player.add(eye)}
- const cheekMat=mat('#ff9eae');for(const x of [-.29,.29]){const cheek=new T.Mesh(new T.SphereGeometry(.075,10,8),cheekMat);cheek.position.set(x,2.06,side*.37);player.add(cheek)}
- const smile=new T.Mesh(new T.BoxGeometry(.19,.035,.025),mat('#a95770'));smile.position.set(0,2.02,side*.38);player.add(smile);
-}
+// One face on the front of the head only.
+for(const x of [-.19,.19]){const eye=new T.Mesh(new T.SphereGeometry(.06,12,10),mat('#29344e'));eye.position.set(x,2.2,.371);player.add(eye)}
+const cheekMat=mat('#ff9eae');for(const x of [-.29,.29]){const cheek=new T.Mesh(new T.SphereGeometry(.075,10,8),cheekMat);cheek.position.set(x,2.06,.37);player.add(cheek)}
+const smile=new T.Mesh(new T.BoxGeometry(.19,.035,.025),mat('#a95770'));smile.position.set(0,2.02,.38);player.add(smile);
 // Cute hair fringe and a little side ponytail.
 cube(.55,.18,.18,'#51445c',0,2.38,.39,player);
 const pony=new T.Mesh(new T.SphereGeometry(.28,12,10),mat('#51445c'));pony.position.set(.48,2.25,-.22);player.add(pony);
