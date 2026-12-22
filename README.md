@@ -12,5 +12,8 @@ A colourful little 3D town adventure designed for touch screens.
 ## Run it
 Serve this folder from a web server (for example GitHub Pages). Open the published site in a mobile browser.
 
+## Deployment
+GitHub Pages is configured to deploy from the `main` branch using GitHub Actions. Each new commit starts a fresh deployment.
+
 ## Android
 This repository currently contains a mobile web-game prototype (PWA-ready), not a signed Android APK yet. An Android package still needs to be built and tested before Play Store or direct APK distribution.
