@@ -147,7 +147,8 @@ const heldDirections=new Set();const directionValues={moveUp:[0,-1],moveDown:[0,
 
 /* HOME INTERIORS: walk up to a house and tap the home button. */
 const homeBtn=document.querySelector('#homeBtn');
-const homes=[{x:-11,z:-5.1,name:'Pink Cottage',wall:'#ffe0e9',rug:'#ff9fbd'},{x:11,z:-6.1,name:'Sunny House',wall:'#fff0c9',rug:'#f5bd62'},{x:-12,z:13.9,name:'Lavender House',wall:'#e8e0ff',rug:'#b99cff'},{x:12,z:14.9,name:'Mint House',wall:'#dff8e9',rug:'#7dd5ad'}];
+const homes=[{x:-11,z:-5.1,name:'Pink Cottage',wall:'#ffe0e9',rug:'#ff9fbd',cost:0},{x:11,z:-6.1,name:'Sunny House',wall:'#fff0c9',rug:'#f5bd62',cost:60},{x:-12,z:13.9,name:'Lavender House',wall:'#e8e0ff',rug:'#b99cff',cost:85},{x:12,z:14.9,name:'Mint House',wall:'#dff8e9',rug:'#7dd5ad',cost:100}];
+const ownedHomes=new Set(['Pink Cottage']);const homeLevels={};
 let inside=false,activeHome=null,interior=null,worldVisibility=[],decorIndex=0;
 function buildInterior(home){
  furnitureObjects=[];
@@ -187,7 +188,7 @@ function leaveHome(){
  inside=false;player.position.set(activeHome.x,0,activeHome.z+3.7);activeHome=null;
  homeBtn.style.display='none';toast('🌈 Back in Playtopia!');
 }
-homeBtn.onclick=()=>{if(inside){leaveHome();return}const h=homes.find(a=>Math.hypot(player.position.x-a.x,player.position.z-a.z)<4.2);if(h)enterHome(h)};
+homeBtn.onclick=()=>{if(inside){leaveHome();return}const h=homes.find(a=>Math.hypot(player.position.x-a.x,player.position.z-a.z)<4.2);if(!h)return;if(!ownedHomes.has(h.name)){openPanel('🏡 Buy '+h.name,h.cost===0?'Your starter home is free!':'Make this lovely house yours for '+h.cost+' coins.',[{label:h.name+' · '+(h.cost===0?'FREE':h.cost+' coins'),button:h.cost===0?'Claim home':'Buy 🪙'+h.cost,action:()=>{if(coins<h.cost){toast('🪙 You need '+(h.cost-coins)+' more coins!');return}coins-=h.cost;ownedHomes.add(h.name);updateWallet();saveGame();panel.style.display='none';enterHome(h);toast('🎉 You own '+h.name+'!')}}]);return}enterHome(h)};
 const furnitureInventory=[];let furnitureObjects=[],dragFurniture=null;
 const furnitureCatalog=[
  {id:'sofa',name:'💗 Pink sofa',cost:12,color:'#ff9cbd'},
@@ -215,13 +216,13 @@ function stopFurnitureDrag(){if(dragFurniture){const index=furnitureObjects.inde
 const rideBtn=document.querySelector('#rideBtn');let activeRide=null,rideUntil=0,rideStart=0;
 function startRide(r){if(coins<r.cost){toast('🪙 You need '+(r.cost-coins)+' coins for '+r.name+'!');return}coins-=r.cost;updateWallet();panel.style.display='none';activeRide=r;rideStart=performance.now();rideUntil=rideStart+6500;player.position.set(r.x,0,r.z+3);toast('🎟️ Enjoy your '+r.name+'!');}
 rideBtn.onclick=()=>openPanel('🎡 Playtopia Fun Park','Pay with your coins to enjoy a ride! Your coins are saved with your game.',rides.map(r=>({label:r.emoji+' '+r.name+' · '+r.cost+' coins',button:'Ride 🪙'+r.cost,action:()=>startRide(r)})));
-document.querySelector('#furnitureBtn').onclick=()=>openPanel('🛋️ Home Furniture','Spend your coins on lovely things for your home!',furnitureCatalog.map(item=>({label:item.name+' · '+item.cost+' coins',button:'Buy 🪙'+item.cost,action:()=>{if(coins<item.cost){toast('🪙 You need '+(item.cost-coins)+' more coins!');return}coins-=item.cost;furnitureInventory.push(item);updateWallet();if(inside&&interior)addFurniture(item,interior,furnitureInventory.length-1);toast('🎉 '+item.name+' added to your furniture!');panel.style.display='none'}})));
+document.querySelector('#furnitureBtn').onclick=()=>{const items=[];if(inside&&activeHome){const level=homeLevels[activeHome.name]||1;const cost=level*30;items.push({label:'✨ Upgrade '+activeHome.name+' · Level '+level+' → '+(level+1),button:'Upgrade 🪙'+cost,action:()=>{if(coins<cost){toast('🪙 You need '+(cost-coins)+' more coins!');return}coins-=cost;homeLevels[activeHome.name]=level+1;updateWallet();saveGame();scene.remove(interior);interior=buildInterior(activeHome);toast('🏡 Home upgraded to level '+(level+1)+'!');panel.style.display='none'}})}furnitureCatalog.forEach(item=>items.push({label:item.name+' · '+item.cost+' coins',button:'Buy 🪙'+item.cost,action:()=>{if(coins<item.cost){toast('🪙 You need '+(item.cost-coins)+' more coins!');return}coins-=item.cost;furnitureInventory.push(item);updateWallet();if(inside&&interior)addFurniture(item,interior,furnitureInventory.length-1);saveGame();toast('🎉 '+item.name+' added to your furniture!');panel.style.display='none'}}));openPanel(inside?'🏡 Home Upgrades & Furniture':'🛋️ Home Furniture',inside?'Upgrade your home and decorate it!':'Spend your coins on lovely things for your home!',items)};
 
 // Save Playtopia progress on this device.
 const SAVE_KEY='playtopia-save-v1';
 function saveGame(){
  try{
-  const data={score,coins,player:{x:player.position.x,z:player.position.z},outfitIndex,petType,unlockedPets:[...unlockedPets],furniture:furnitureInventory.map(item=>({...item})),stars:stars.map(s=>({x:s.position.x,y:s.position.y,z:s.position.z}))};
+  const data={score,coins,player:{x:player.position.x,z:player.position.z},outfitIndex,petType,unlockedPets:[...unlockedPets],furniture:furnitureInventory.map(item=>({...item})),ownedHomes:[...ownedHomes],homeLevels:{...homeLevels},stars:stars.map(s=>({x:s.position.x,y:s.position.y,z:s.position.z}))};
   localStorage.setItem(SAVE_KEY,JSON.stringify(data));
  }catch(e){console.warn('Could not save Playtopia progress',e)}
 }
@@ -235,6 +236,7 @@ function loadGame(){
   if(Number.isInteger(data.outfitIndex)&&data.outfitIndex>=0&&data.outfitIndex<outfits.length)setOutfit(data.outfitIndex);
   if(Array.isArray(data.unlockedPets)){unlockedPets.clear();data.unlockedPets.filter(x=>['Puppy','Kitty','Bunny'].includes(x)).forEach(x=>unlockedPets.add(x));unlockedPets.add('Puppy')}
   if(['Puppy','Kitty','Bunny'].includes(data.petType)&&unlockedPets.has(data.petType)){scene.remove(pet);petType=data.petType;pet=makePet(petType)}
+  if(Array.isArray(data.ownedHomes)){ownedHomes.clear();data.ownedHomes.filter(n=>homes.some(h=>h.name===n)).forEach(n=>ownedHomes.add(n));ownedHomes.add('Pink Cottage')}if(data.homeLevels&&typeof data.homeLevels==='object'){homes.forEach(h=>{const n=Number(data.homeLevels[h.name]);if(Number.isInteger(n)&&n>=1&&n<=10)homeLevels[h.name]=n})}
   if(Array.isArray(data.furniture)){furnitureInventory.splice(0,furnitureInventory.length,...data.furniture.filter(x=>furnitureCatalog.some(item=>item.id===x.id)).map(x=>({...furnitureCatalog.find(item=>item.id===x.id),x:Number.isFinite(x.x)?x.x:undefined,z:Number.isFinite(x.z)?x.z:undefined})))}
   if(Array.isArray(data.stars)){stars.forEach(s=>scene.remove(s));stars.length=0;data.stars.slice(0,40).forEach(p=>{const s=new T.Mesh(sg,sm);s.position.set(Number(p.x)||0,Number(p.y)||1,Number(p.z)||0);scene.add(s);stars.push(s)})}
   toast('💾 Welcome back! Your progress is saved.');
