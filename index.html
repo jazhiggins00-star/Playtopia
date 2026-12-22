@@ -153,11 +153,14 @@ let inside=false,activeHome=null,interior=null,worldVisibility=[],decorIndex=0;
 function buildInterior(home){
  furnitureObjects=[];
  const g=new T.Group();
- const floor=cube(12,.25,12,'#dfc9a9',0,-.15,0,g);
+ const level=homeLevels[home.name]||1;
+ const floor=cube(12,.25,12,level>=2?'#ead8bd':'#dfc9a9',0,-.15,0,g);
  cube(12,5,.25,home.wall,0,2.35,-6,g);
+ if(level>=2){cube(12,.18,.32,'#ffe08a',0,4.55,-5.78,g);cube(.18,5,.32,'#ffe08a',-5.78,2.35,0,g);cube(.18,5,.32,'#ffe08a',5.78,2.35,0,g)}
+ if(level>=3){cube(2.5,.12,.12,'#ffd56b',0,3.8,-5.78,g);cube(2.5,.12,.12,'#ffd56b',-5.78,3.8,0,g)}
  cube(.25,5,12,home.wall,-6,2.35,0,g);cube(.25,5,12,home.wall,6,2.35,0,g);
  cube(12,5,.25,home.wall,0,2.35,6,g);
- cube(3.2,.08,3.2,home.rug,0,.02,0,g);
+ cube(Math.min(5.4,3.2+(level-1)*.55),.08,Math.min(5.4,3.2+(level-1)*.55),level>=3?'#ffe08a':home.rug,0,.02,0,g);
  // A cosy sofa, cushions and coffee table.
  cube(3.4,.8,1.15,'#91bde9',-2,.55,-2.8,g);cube(3.4,1.1,.35,'#7da8d8',-2,1.05,-3.25,g);
  for(const x of [-3,-2,-1])cube(.72,.45,.18,['#ffd2df','#fff0a8','#c9f0dc'][x+3],x,.95,-2.7,g);
