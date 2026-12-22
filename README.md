@@ -7,6 +7,7 @@ A colourful little 3D town adventure designed for touch screens.
 - Player character with outfit colour changes
 - Touch joystick movement and jump button
 - Collectible stars and score counter
+- Four enterable player homes with furnished interiors, rugs, sofa, bed, windows and plants
 - Installable web-app manifest and basic offline app shell
 
 ## Run it
