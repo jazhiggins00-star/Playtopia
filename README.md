@@ -1,2 +1,16 @@
-# Playtopia
-A cute colourful 3D adventure game
+# Playtopia 🌈
+
+A colourful little 3D town adventure designed for touch screens.
+
+## Current prototype
+- Three-dimensional town, houses, trees and a glowing portal
+- Player character with outfit colour changes
+- Touch joystick movement and jump button
+- Collectible stars and score counter
+- Installable web-app manifest and basic offline app shell
+
+## Run it
+Serve this folder from a web server (for example GitHub Pages). Open the published site in a mobile browser.
+
+## Android
+This repository currently contains a mobile web-game prototype (PWA-ready), not a signed Android APK yet. An Android package still needs to be built and tested before Play Store or direct APK distribution.
