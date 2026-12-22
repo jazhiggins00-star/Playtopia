@@ -24,11 +24,25 @@ function shop(x,z,wall,awning,mark){const g=new T.Group();cube(5.2,3.5,4.2,wall,
 road(4,100,-13,0);road(4,100,13,0);road(32,4,0,-20);road(32,4,0,20);
 road(1,100,-15.6,0,'#f4e7d2');road(1,100,15.6,0,'#f4e7d2');
 for(const z of [-30,-22,-12,12,22,30]){lamp(-5,z);lamp(5,z)}
+// Clear shop signs make job destinations easy to recognise.
+function shopSign(x,z,label,emoji,color){
+ const canvas=document.createElement('canvas');canvas.width=512;canvas.height=160;
+ const ctx=canvas.getContext('2d');ctx.fillStyle='#fff8e8';ctx.strokeStyle=color;ctx.lineWidth=14;
+ ctx.beginPath();ctx.roundRect(8,8,496,144,28);ctx.fill();ctx.stroke();
+ ctx.fillStyle='#29344e';ctx.font='bold 48px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(emoji+' '+label,256,82);
+ const texture=new T.CanvasTexture(canvas);texture.colorSpace=T.SRGBColorSpace;
+ const sign=new T.Mesh(new T.PlaneGeometry(4.7,1.45),new T.MeshBasicMaterial({map:texture,transparent:true,side:T.DoubleSide}));
+ sign.position.set(x,4.85,z+2.43);scene.add(sign);
+}
 // Shops and a little town square.
 shop(-19,-18,'#ffc1d4','#ff8eb3','#ffcf5c');
 shop(19,-18,'#ffe09b','#ffad62','#9d8bff');
 shop(-19,19,'#b8d8ff','#8ebaff','#ffcf5c');
 shop(19,19,'#b9ebd5','#70c9a5','#ff8eb3');
+shopSign(-19,-18,'STYLE SHOP','👗','#ff8eb3');
+shopSign(19,-18,'DELIVERY SHOP','📦','#ffad62');
+shopSign(-19,19,'PET SHOP','🐾','#8ebaff');
+shopSign(19,19,'HOME STORE','🏡','#70c9a5');
 for(const [x,z] of [[-8,-25],[8,-25],[-8,25],[8,25]]){bench(x,z);shrub(x-1.5,z,'#59b87d');shrub(x+1.5,z,'#69c78b')}
 for(const [x,z] of [[-8,-9],[8,-10],[-8,12],[8,13],[-20,4],[20,4],[-22,-5],[22,-5]]){flowerbed(x,z);shrub(x-1.3,z+1.4);shrub(x+1.3,z+1.4)}
 // Play park: bright play equipment, picnic tables and a fountain.
@@ -86,7 +100,7 @@ const unlockedPets=new Set(['Puppy']);
 function updateWallet(){document.querySelector('#coins').textContent=coins}
 function finishJob(){if(!activeJob)return;coins+=activeJob.reward;toast('🎉 Job complete! +'+activeJob.reward+' coins');activeJob=null;jobProgress=0;updateWallet()}
 document.querySelector('#jobs').onclick=()=>openPanel('💼 Town Jobs','Choose a job, complete the task and earn coins!',[
- {label:'📦 Delivery helper · Visit the yellow shop',button:activeJob?.id==='delivery'?'Working…':'Start · 15 coins',action:()=>{activeJob={id:'delivery',reward:15};jobProgress=0;panel.style.display='none';toast('📦 Take the parcel to the yellow shop!')}},
+ {label:'📦 Delivery helper · Visit the yellow 📦 DELIVERY SHOP',button:activeJob?.id==='delivery'?'Working…':'Start · 15 coins',action:()=>{activeJob={id:'delivery',reward:15};jobProgress=0;panel.style.display='none';toast('📦 Take the parcel to the yellow shop!')}},
  {label:'🌟 Town gardener · Collect 3 stars',button:activeJob?.id==='gardener'?'Working…':'Start · 10 coins',action:()=>{activeJob={id:'gardener',reward:10};jobProgress=0;panel.style.display='none';toast('🌼 Collect 3 stars for the town!')}},
  {label:'🐾 Pet helper · Take a little walk',button:activeJob?.id==='pethelper'?'Working…':'Start · 12 coins',action:()=>{activeJob={id:'pethelper',reward:12};jobProgress=0;panel.style.display='none';toast('🐾 Go for a walk with your pet!')}}
 ]);
