@@ -146,7 +146,7 @@ function readController(){
  // D-pad fallback for controllers without analogue sticks.
  if(Math.abs(x)<.18){if(pad.buttons[14]?.pressed)x=-1;else if(pad.buttons[15]?.pressed)x=1}
  if(Math.abs(z)<.18){if(pad.buttons[12]?.pressed)z=-1;else if(pad.buttons[13]?.pressed)z=1}
- if(Math.abs(x)>.16||Math.abs(z)>.16)move={x:T.MathUtils.clamp(x,-1,1),z:T.MathUtils.clamp(z,-1,1)};
+ if(Math.abs(x)>.16||Math.abs(z)>.16)move={x:T.MathUtils.clamp(x,-1,1),z:T.MathUtils.clamp(z,-1,1)};else move={x:0,z:0};
  const pressed=i=>!!pad.buttons[i]?.pressed;
  const justPressed=i=>pressed(i)&&!previousButtons[i];
  if(justPressed(0)&&ground){vy=8;ground=false}
