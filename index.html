@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Playtopia</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui;background:linear-gradient(#8ee0f5 0 58%,#91d58b 58%);color:#27334d;overflow:hidden;touch-action:none}
+header{display:flex;justify-content:space-between;padding:14px;gap:8px;font-weight:900}header span{background:#fff9;border-radius:16px;padding:9px 13px}
+#world{position:relative;height:calc(100dvh - 70px);overflow:hidden}
+.house{position:absolute;bottom:35%;width:90px;height:75px;background:#ffb5ce;border:4px solid #fff;border-radius:9px;box-shadow:0 8px #0001}
+.house:before{content:"";position:absolute;left:-10px;top:-35px;border-left:50px solid transparent;border-right:50px solid transparent;border-bottom:40px solid #ff987b}
+.house:after{content:"";position:absolute;left:35px;bottom:0;width:22px;height:38px;background:#a97860;border-radius:6px 6px 0 0}
+.h2{left:8%;transform:scale(.8);background:#ffe09a}.h3{right:8%;background:#b5baff;transform:scale(.9)}
+.tree{position:absolute;bottom:34%;font-size:48px}
+#player{position:absolute;left:50%;bottom:18%;transform:translateX(-50%);font-size:54px;filter:drop-shadow(0 5px 2px #0002);transition:left .08s,bottom .08s}
+.star{position:absolute;font-size:30px;filter:drop-shadow(0 3px 2px #0002)}
+#controls{position:absolute;bottom:18px;left:0;right:0;display:flex;justify-content:space-between;padding:0 18px}
+button{border:0;border-radius:18px;padding:15px 19px;background:#fff;color:#27334d;font-size:18px;font-weight:900;box-shadow:0 5px #0002}
+#pad{display:flex;gap:8px}#message{position:absolute;top:15px;left:50%;transform:translateX(-50%);background:#fff;padding:9px 14px;border-radius:14px;font-weight:800;white-space:nowrap}
+</style>
+</head>
+<body>
+<header><span>🌈 PLAYTOPIA</span><span>⭐ <b id="score">0</b></span><span id="avatar">🧑🏻</span></header>
+<div id="world">
+ <div class="house h2" style="left:8%"></div><div class="house" style="left:42%;bottom:42%"></div><div class="house h3"></div>
+ <div class="tree" style="left:22%;bottom:33%">🌳</div><div class="tree" style="right:23%;bottom:32%">🌲</div>
+ <div id="player">🧑🏻</div>
+ <div id="message">Collect the stars around town!</div>
+ <div id="controls"><div id="pad"><button id="left">⬅️</button><button id="right">➡️</button></div><button id="jump">⬆️ Jump</button></div>
+</div>
+<script>
+let x=50,y=18,score=0;const player=document.querySelector('#player'),world=document.querySelector('#world');
+function draw(){player.style.left=x+'%';player.style.bottom=y+'%'}
+function move(d){x=Math.max(5,Math.min(95,x+d*4));draw();collect()}
+document.querySelector('#left').onpointerdown=()=>move(-1);document.querySelector('#right').onpointerdown=()=>move(1);
+document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a')move(-1);if(e.key==='ArrowRight'||e.key==='d')move(1);if(e.key===' ')jump()});
+function jump(){y=32;draw();setTimeout(()=>{y=18;draw();collect()},450)}
+document.querySelector('#jump').onclick=jump;
+function addStar(){let s=document.createElement('div');s.className='star';s.textContent='⭐';s.style.left=(10+Math.random()*80)+'%';s.style.bottom=(22+Math.random()*43)+'%';world.append(s)}
+for(let i=0;i<7;i++)addStar();
+function collect(){document.querySelectorAll('.star').forEach(s=>{let sx=parseFloat(s.style.left),sy=parseFloat(s.style.bottom);if(Math.abs(sx-x)<8&&Math.abs(sy-y)<12){s.remove();score++;document.querySelector('#score').textContent=score;document.querySelector('#message').textContent='⭐ Lovely! You found a star!';addStar()}})}
+document.querySelector('#avatar').onclick=()=>{let a=['🧑🏻','🧑🏽','👩🏼','👨🏾','🧑🏼‍🎤'];let i=(a.indexOf(player.textContent)+1)%a.length;player.textContent=a[i];document.querySelector('#avatar').textContent=a[i]};
+draw();
+</script>
+</body></html>
