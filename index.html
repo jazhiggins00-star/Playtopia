@@ -1,46 +1,18 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Playtopia</title>
-<style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui;background:linear-gradient(#8ee0f5 0 58%,#91d58b 58%);color:#27334d;overflow:hidden;touch-action:none}
-header{display:flex;justify-content:space-between;padding:14px;gap:8px;font-weight:900}header span{background:#fff9;border-radius:16px;padding:9px 13px}
-#world{position:relative;height:calc(100dvh - 70px);overflow:hidden}
-.house{position:absolute;bottom:35%;width:90px;height:75px;background:#ffb5ce;border:4px solid #fff;border-radius:9px;box-shadow:0 8px #0001}
-.house:before{content:"";position:absolute;left:-10px;top:-35px;border-left:50px solid transparent;border-right:50px solid transparent;border-bottom:40px solid #ff987b}
-.house:after{content:"";position:absolute;left:35px;bottom:0;width:22px;height:38px;background:#a97860;border-radius:6px 6px 0 0}
-.h2{left:8%;transform:scale(.8);background:#ffe09a}.h3{right:8%;background:#b5baff;transform:scale(.9)}
-.tree{position:absolute;bottom:34%;font-size:48px}
-#player{position:absolute;left:50%;bottom:18%;transform:translateX(-50%);font-size:54px;filter:drop-shadow(0 5px 2px #0002);transition:left .08s,bottom .08s}
-.star{position:absolute;font-size:30px;filter:drop-shadow(0 3px 2px #0002)}
-#controls{position:absolute;bottom:18px;left:0;right:0;display:flex;justify-content:space-between;padding:0 18px}
-button{border:0;border-radius:18px;padding:15px 19px;background:#fff;color:#27334d;font-size:18px;font-weight:900;box-shadow:0 5px #0002}
-#pad{display:flex;gap:8px}#message{position:absolute;top:15px;left:50%;transform:translateX(-50%);background:#fff;padding:9px 14px;border-radius:14px;font-weight:800;white-space:nowrap}
-</style>
-</head>
-<body>
-<header><span>🌈 PLAYTOPIA</span><span>⭐ <b id="score">0</b></span><span id="avatar">🧑🏻</span></header>
-<div id="world">
- <div class="house h2" style="left:8%"></div><div class="house" style="left:42%;bottom:42%"></div><div class="house h3"></div>
- <div class="tree" style="left:22%;bottom:33%">🌳</div><div class="tree" style="right:23%;bottom:32%">🌲</div>
- <div id="player">🧑🏻</div>
- <div id="message">Collect the stars around town!</div>
- <div id="controls"><div id="pad"><button id="left">⬅️</button><button id="right">➡️</button></div><button id="jump">⬆️ Jump</button></div>
-</div>
-<script>
-let x=50,y=18,score=0;const player=document.querySelector('#player'),world=document.querySelector('#world');
-function draw(){player.style.left=x+'%';player.style.bottom=y+'%'}
-function move(d){x=Math.max(5,Math.min(95,x+d*4));draw();collect()}
-document.querySelector('#left').onpointerdown=()=>move(-1);document.querySelector('#right').onpointerdown=()=>move(1);
-document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a')move(-1);if(e.key==='ArrowRight'||e.key==='d')move(1);if(e.key===' ')jump()});
-function jump(){y=32;draw();setTimeout(()=>{y=18;draw();collect()},450)}
-document.querySelector('#jump').onclick=jump;
-function addStar(){let s=document.createElement('div');s.className='star';s.textContent='⭐';s.style.left=(10+Math.random()*80)+'%';s.style.bottom=(22+Math.random()*43)+'%';world.append(s)}
-for(let i=0;i<7;i++)addStar();
-function collect(){document.querySelectorAll('.star').forEach(s=>{let sx=parseFloat(s.style.left),sy=parseFloat(s.style.bottom);if(Math.abs(sx-x)<8&&Math.abs(sy-y)<12){s.remove();score++;document.querySelector('#score').textContent=score;document.querySelector('#message').textContent='⭐ Lovely! You found a star!';addStar()}})}
-document.querySelector('#avatar').onclick=()=>{let a=['🧑🏻','🧑🏽','👩🏼','👨🏾','🧑🏼‍🎤'];let i=(a.indexOf(player.textContent)+1)%a.length;player.textContent=a[i];document.querySelector('#avatar').textContent=a[i]};
-draw();
-</script>
-</body></html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#91e2f4"><title>Playtopia</title><style>
+*{box-sizing:border-box}html,body,#game{margin:0;width:100%;height:100%;overflow:hidden;font-family:system-ui;background:#91e2f4;touch-action:none}canvas{display:block}#ui{position:fixed;inset:0;pointer-events:none;padding:12px;display:flex;flex-direction:column;justify-content:space-between;color:#29344e}.top,.bottom{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.chip{background:#fffF;border-radius:16px;padding:10px 13px;font-weight:900;box-shadow:0 4px #0002}.brand{font-size:21px}.small{font-size:10px;opacity:.65}.tap,.action{pointer-events:auto;border:0;background:white;color:#29344e;border-radius:17px;padding:12px;font-weight:900;box-shadow:0 4px #0002}.stats,.actions{display:flex;gap:7px}.bottom{align-items:flex-end}.hint{background:#fffE;border-radius:14px;padding:9px;font-size:11px;font-weight:800;max-width:45%}.action{width:58px;height:58px;font-size:22px}#stick{position:fixed;bottom:18px;left:18px;width:116px;height:116px;border-radius:50%;background:#ffffff66;border:3px solid #fffe;pointer-events:auto;touch-action:none}#nub{position:absolute;left:32px;top:32px;width:46px;height:46px;border-radius:50%;background:white;box-shadow:0 3px #0002}#toast{position:fixed;top:82px;left:50%;transform:translateX(-50%);background:white;padding:10px 14px;border-radius:14px;font-weight:900;display:none;white-space:nowrap}
+</style></head><body><div id="game"></div><div id="ui"><div class="top"><div class="chip"><div class="brand">🌈 Playtopia</div><div class="small">YOUR LITTLE WORLD</div></div><div class="stats"><div class="chip">⭐ <span id="score">0</span></div><button class="tap" id="avatar">🧑 Avatar</button></div></div><div class="bottom"><div class="hint">🕹️ Explore • Collect stars • Find the portal</div><div class="actions"><button class="action" id="jump">⬆️</button><button class="action" id="help">✨</button></div></div></div><div id="stick"><div id="nub"></div></div><div id="toast"></div>
+<script type="module">
+import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const scene=new T.Scene();scene.background=new T.Color('#91e2f4');scene.fog=new T.Fog('#91e2f4',28,75);const camera=new T.PerspectiveCamera(55,innerWidth/innerHeight,.1,120);const renderer=new T.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;document.querySelector('#game').appendChild(renderer.domElement);scene.add(new T.HemisphereLight(0xffffff,0x9ab68c,2));const sun=new T.DirectionalLight(0xfff2d5,2);sun.position.set(-8,16,9);sun.castShadow=true;scene.add(sun);
+const mat=c=>new T.MeshStandardMaterial({color:c,roughness:.9});function cube(w,h,d,c,x,y,z,p=scene){const o=new T.Mesh(new T.BoxGeometry(w,h,d),mat(c));o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;p.add(o);return o}
+cube(100,.5,100,'#8bd58a',0,-.3,0);cube(8,.08,100,'#e8d8c4',0,0,0);cube(100,.08,7,'#e8d8c4',0,0,0);
+function tree(x,z){const g=new T.Group();cube(.4,1,.4,'#a66e4e',0,.5,0,g);const c=new T.Mesh(new T.IcosahedronGeometry(1.1,1),mat('#55bd83'));c.position.y=1.6;c.castShadow=true;g.add(c);g.position.set(x,0,z);scene.add(g)}for(let i=0;i<20;i++)tree((i%2?1:-1)*(9+Math.random()*20),-24+i*2.5);
+function house(x,z,c){const g=new T.Group();cube(5,3,4,c,0,1.5,0,g);const r=new T.Mesh(new T.ConeGeometry(3.5,2,4),mat('#ff987b'));r.rotation.y=Math.PI/4;r.position.y=4;r.castShadow=true;g.add(r);cube(1,1.7,.1,'#93634f',0,.85,2,g);for(const x of [-1.4,1.4])cube(.8,.8,.1,'#a9eaff',x,2,2,g);g.position.set(x,0,z);scene.add(g)}house(-11,-8,'#ffb6ce');house(11,-9,'#ffd27e');house(-12,10,'#aebdff');house(12,11,'#a6e7d4');
+const portal=new T.Group(),ring=new T.Mesh(new T.TorusGeometry(1.6,.2,12,40),mat('#b68cff'));ring.position.y=2;portal.add(ring);const disk=new T.Mesh(new T.CircleGeometry(1.35,32),new T.MeshBasicMaterial({color:'#dfc8ff',transparent:true,opacity:.6,side:T.DoubleSide}));disk.position.y=2;portal.add(disk);portal.position.set(0,0,-18);scene.add(portal);
+const player=new T.Group();cube(.9,1,.55,'#ff91ba',0,1.2,0,player);cube(.8,.8,.75,'#ffd4b5',0,2.1,0,player);cube(.85,.25,.8,'#51445c',0,2.52,0,player);cube(.28,.5,.35,'#83bdf7',-.25,.25,0,player);cube(.28,.5,.35,'#83bdf7',.25,.25,0,player);player.position.set(0,0,4);scene.add(player);
+const stars=[],sg=new T.OctahedronGeometry(.48),sm=mat('#ffd34f');function addStar(){const s=new T.Mesh(sg,sm);s.position.set((Math.random()-.5)*28,1+Math.random(),(Math.random()-.5)*38);scene.add(s);stars.push(s)}for(let i=0;i<12;i++)addStar();
+let score=0,move={x:0,z:0},vy=0,ground=true;function toast(t){const e=document.querySelector('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>e.style.display='none',1700)}
+document.querySelector('#jump').onpointerdown=()=>{if(ground){vy=8;ground=false}};document.querySelector('#help').onclick=()=>toast(player.position.distanceTo(portal.position)<4?'🌟 You found the portal!':'Find the golden stars around town!');document.querySelector('#avatar').onclick=()=>{const colors=['#ff91ba','#8bbcff','#a5e7c5','#c6a2ff','#ffd16f'];const c=colors[Math.floor(Math.random()*colors.length)];player.children[0].material.color.set(c);toast('✨ New outfit colour!')};
+const stick=document.querySelector('#stick'),nub=document.querySelector('#nub');let pid=null;stick.onpointerdown=e=>{pid=e.pointerId;stick.setPointerCapture(pid);set(e)};stick.onpointermove=e=>{if(e.pointerId===pid)set(e)};function set(e){const r=stick.getBoundingClientRect();let x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,l=Math.hypot(x,y);if(l>38){x=x/l*38;y=y/l*38}move={x:x/38,z:y/38};nub.style.transform='translate('+x+'px,'+y+'px)'}function release(e){if(e.pointerId===pid){pid=null;move={x:0,z:0};nub.style.transform='translate(0,0)'}}stick.onpointerup=release;stick.onpointercancel=release;
+function loop(){requestAnimationFrame(loop);const t=performance.now()*.001;ring.rotation.z=Math.sin(t)*.08;stars.forEach(s=>{s.rotation.y+=.025;s.position.y=1+Math.sin(t*2+s.position.x)*.2});if(Math.hypot(move.x,move.z)>.08){const d=new T.Vector3(move.x,0,move.z).normalize();player.position.x+=d.x*.13;player.position.z+=d.z*.13;player.rotation.y=Math.atan2(d.x,d.z)}vy-=.22;player.position.y+=vy*.035;if(player.position.y<=0){player.position.y=0;vy=0;ground=true}player.position.x=T.MathUtils.clamp(player.position.x,-30,30);player.position.z=T.MathUtils.clamp(player.position.z,-32,32);for(let i=stars.length-1;i>=0;i--)if(player.position.distanceTo(stars[i].position)<1.2){scene.remove(stars[i]);stars.splice(i,1);score++;document.querySelector('#score').textContent=score;toast('⭐ Star collected!');if(stars.length<5)addStar()}camera.position.lerp(new T.Vector3(player.position.x,player.position.y+7,player.position.z+11),.08);camera.lookAt(player.position.x,player.position.y+1.5,player.position.z);renderer.render(scene,camera)}loop();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script></body></html>
