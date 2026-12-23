@@ -419,29 +419,7 @@ function readController(){
  previousButtons=pad.buttons.map(b=>b.pressed);
 }
 // Solid-world collision: evaluate current world bounds on every movement step.
-function blockedAt(x,z){
- const radius=driving ? .62 : .48, feet=player.position.y, head=feet+2.05;
- // Trees use an explicit circular collider so the character cannot pass through either the trunk or canopy.
- if(!inside){
-  if(treeColliders.some(t=>(x-t.x)*(x-t.x)+(z-t.z)*(z-t.z)<(t.r+radius)*(t.r+radius)))return true;
-  if(houseColliders.some(h=>{const nx=Math.max(h.x-h.hx,Math.min(x,h.x+h.hx));const nz=Math.max(h.z-h.hz,Math.min(z,h.z+h.hz));return (x-nx)*(x-nx)+(z-nz)*(z-nz)<radius*radius}))return true;
- }
- const probe=new T.Vector3(x,feet+1,z);let blocked=false;
- scene.updateMatrixWorld(true);
- scene.traverse(o=>{
-  if(blocked||!o.isMesh||!o.visible||o===player||o===pet||player.getObjectById(o.id)||pet.getObjectById(o.id))return;
-  if(stars.includes(o)||worldCollectibles.some(c=>c.mesh===o))return;
-  const b=new T.Box3().setFromObject(o);
-  if(b.max.y<feet+.28||b.min.y>head)return;
-  const size=b.getSize(new T.Vector3());
-  if(size.x<.12||size.z<.12||size.x>18||size.z>18)return;
-  const nx=Math.max(b.min.x,Math.min(probe.x,b.max.x));
-  const nz=Math.max(b.min.z,Math.min(probe.z,b.max.z));
-  if((probe.x-nx)**2+(probe.z-nz)**2<radius*radius)blocked=true;
- });
- return blocked;
-}
-function movePlayerWithCollisions(dx,dz){
+function blockedAt(x,z){const radius=driving ? .62 : .48;/* Decorative scenery must not trap the player. Only deliberate tree and house colliders block movement. */if(!inside){if(treeColliders.some(t=>(x-t.x)*(x-t.x)+(z-t.z)*(z-t.z)<(t.r+radius)*(t.r+radius)))return true;if(houseColliders.some(h=>{const nx=Math.max(h.x-h.hx,Math.min(x,h.x+h.hx));const nz=Math.max(h.z-h.hz,Math.min(z,h.z+h.hz));return (x-nx)*(x-nx)+(z-nz)*(z-nz)<radius*radius}))return true;}return false;}function movePlayerWithCollisions(dx,dz){
  const x=player.position.x+dx,z=player.position.z+dz;
  // Resolve axes independently so the character naturally slides along walls.
  if(!blockedAt(x,player.position.z))player.position.x=x;
