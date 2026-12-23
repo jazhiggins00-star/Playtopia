@@ -187,7 +187,7 @@ function travelArea(target){
  if(driving&&carObject)syncCar();saveGame();
 }
 areaBtn.onclick=()=>{if(currentArea==='town'){const near=gameAreas.filter(a=>Math.hypot(player.position.x-a.x,player.position.z-a.z)<18);const area=near[0];if(area)travelArea(area.id);else if(Math.hypot(player.position.x-25,player.position.z-23)<7)travelArea('town');else openPanel('🌀 World Portals','Explore new places as you level up!',gameAreas.map(a=>({label:a.name+' · Level '+a.level,button:playerLevel>=a.level?'Explore':'🔒 Locked',action:()=>travelArea(a.id)})))}else travelArea('town')};
-garageBtn.onclick=openGarage;driveBtn.onclick=()=>{if(!ownedCars.length){openGarage();return}driving=!driving;syncCar();driveBtn.textContent=driving?'🚶 Get off':'🚙 '+((carCatalog.find(x=>x.id===selectedCar)||carCatalog[0]).type==='bike'?'Ride motorbike':'Drive car');toast(driving?'🚶 Back on foot!':(carCatalog.find(x=>x.id===selectedCar)||carCatalog[0]).type==='bike'?'🏍️ Let's ride!':'🚗 Vroom! You are driving!');saveGame()};
+garageBtn.onclick=openGarage;driveBtn.onclick=()=>{if(!ownedCars.length){openGarage();return}driving=!driving;syncCar();driveBtn.textContent=driving?'🚶 Get off':'🚙 '+((carCatalog.find(x=>x.id===selectedCar)||carCatalog[0]).type==='bike'?'Ride motorbike':'Drive car');toast(driving?'🚶 Back on foot!':(carCatalog.find(x=>x.id===selectedCar)||carCatalog[0]).type==='bike'?'🏍️ Lets ride!':'🚗 Vroom! You are driving!');saveGame()};
 document.querySelector('#mapBtn').onclick=()=>openPanel('🗺️ Playblox Map','Tap a place and your character will walk there!',[
  {label:'📋 Town Jobs Board',button:'Go there',action:()=>startRoute(0,-7,'Town Jobs Board')},
  {label:'🚗 Garage',button:'Go there',action:()=>startRoute(21,-10,'Garage')},
