@@ -1,4 +1,4 @@
-# Playtopia 🌈
+# Playblox 🌈
 
 A colourful little 3D town adventure designed for touch screens.
 
@@ -21,4 +21,4 @@ This repository currently contains a mobile web-game prototype (PWA-ready), not 
 
 
 ## Controller support
-Playtopia supports compatible Bluetooth or USB gamepads in browsers with the Gamepad API. Left stick or D-pad moves, A jumps, B enters/leaves a nearby home, X shows the hint, and Y opens the wardrobe. Touch controls remain available.
+Playblox supports compatible Bluetooth or USB gamepads in browsers with the Gamepad API. Left stick or D-pad moves, A jumps, B enters/leaves a nearby home, X shows the hint, and Y opens the wardrobe. Touch controls remain available.
