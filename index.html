@@ -106,8 +106,8 @@ const smile=new T.Mesh(new T.BoxGeometry(.19,.035,.025),mat('#a95770'));smile.po
 // Cute hair fringe and a little side ponytail.
 cube(.55,.18,.18,'#51445c',0,2.38,.39,player);
 const pony=new T.Mesh(new T.SphereGeometry(.28,12,10),mat('#51445c'));pony.position.set(.48,2.25,-.22);player.add(pony);
-const leftArm=new T.Group();leftArm.position.set(-.55,1.7,0);player.add(leftArm);cube(.24,.72,.27,'#ffd4b5',0,-.36,0,leftArm);cube(.3,.24,.3,'#ff91ba',0,-.76,0,leftArm);
-const rightArm=new T.Group();rightArm.position.set(.55,1.7,0);player.add(rightArm);cube(.24,.72,.27,'#ffd4b5',0,-.36,0,rightArm);cube(.3,.24,.3,'#ff91ba',0,-.76,0,rightArm);
+const leftArm=new T.Group();leftArm.position.set(-.55,1.7,0);player.add(leftArm);const leftHand=cube(.24,.72,.27,'#ffd4b5',0,-.36,0,leftArm);cube(.3,.24,.3,'#ff91ba',0,-.76,0,leftArm);
+const rightArm=new T.Group();rightArm.position.set(.55,1.7,0);player.add(rightArm);const rightHand=cube(.24,.72,.27,'#ffd4b5',0,-.36,0,rightArm);cube(.3,.24,.3,'#ff91ba',0,-.76,0,rightArm);
 const leftLeg=new T.Group();leftLeg.position.set(-.24,.52,0);player.add(leftLeg);cube(.3,.52,.34,'#83bdf7',0,-.26,0,leftLeg);
 const rightLeg=new T.Group();rightLeg.position.set(.24,.52,0);player.add(rightLeg);cube(.3,.52,.34,'#83bdf7',0,-.26,0,rightLeg);
 player.position.set(0,0,4);player.rotation.y=0;scene.add(player);
@@ -129,12 +129,12 @@ function makePet(type){
 pet=makePet('Puppy');
 const stars=[],worldCollectibles=[],collectedWorldItems=new Set(),sg=new T.OctahedronGeometry(.48),sm=mat('#ffd34f');function addStar(){const s=new T.Mesh(sg,sm);s.position.set((Math.random()-.5)*28,1+Math.random(),(Math.random()-.5)*38);scene.add(s);stars.push(s)}for(let i=0;i<12;i++)addStar();
 let score=0,coins=0,activeJob=null,jobProgress=0,move={x:0,z:0},vy=0,ground=true;function toast(t){const e=document.querySelector('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>e.style.display='none',1700)}
-document.querySelector('#jump').onpointerdown=()=>{if(ground){vy=8;ground=false}};document.querySelector('#help').onclick=()=>toast(player.position.distanceTo(portal.position)<4?'🌟 You found the portal!':'Find the golden stars around town!');let outfitIndex=0;const outfits=['#ff91ba','#8bbcff','#a5e7c5','#c6a2ff','#ffd16f','#ff9b76'],hair=['#51445c','#6b4938','#d88a42','#e8d7a0','#392c45'];
-function setOutfit(i){outfitIndex=i;body.material.color.set(outfits[i]);const hm=player.children.find(o=>o.geometry&&o.geometry.type==='BoxGeometry'&&o.position.y===2.56)?.material;if(hm)hm.color.set(hair[i%hair.length]);toast('✨ Outfit changed!')}
+document.querySelector('#jump').onpointerdown=()=>{if(ground){vy=8;ground=false}};document.querySelector('#help').onclick=()=>toast(player.position.distanceTo(portal.position)<4?'🌟 You found the portal!':'Find the golden stars around town!');let outfitIndex=0;const skinTones=['#ffe0bd','#f3c79e','#dfa77b','#c6865b','#985b3d','#603a2b'];let skinIndex=0;const outfits=['#ff91ba','#8bbcff','#a5e7c5','#c6a2ff','#ffd16f','#ff9b76'],hair=['#51445c','#6b4938','#d88a42','#e8d7a0','#392c45'];
+function setSkin(i){if(!Number.isInteger(i)||i<0||i>=skinTones.length)return;skinIndex=i;head.material.color.set(skinTones[i]);leftHand.material.color.set(skinTones[i]);rightHand.material.color.set(skinTones[i]);saveGame();toast('😊 Skin colour changed!')}\nfunction setOutfit(i){outfitIndex=i;body.material.color.set(outfits[i]);const hm=player.children.find(o=>o.geometry&&o.geometry.type==='BoxGeometry'&&o.position.y===2.56)?.material;if(hm)hm.color.set(hair[i%hair.length]);toast('✨ Outfit changed!')}
 const panel=document.querySelector('#shopPanel'),choices=document.querySelector('#panelChoices');
 function openPanel(title,intro,items){document.querySelector('#panelTitle').textContent=title;document.querySelector('#panelIntro').textContent=intro;choices.innerHTML='';items.forEach(item=>{const row=document.createElement('div');row.className='choice';const label=document.createElement('strong');label.textContent=item.label;const btn=document.createElement('button');btn.textContent=item.button;btn.onclick=item.action;row.append(label,btn);choices.append(row)});panel.style.display='block'}
 document.querySelector('#panelClose').onclick=()=>panel.style.display='none';
-document.querySelector('#avatar').onclick=()=>openPanel('👗 My Wardrobe','Choose a colourful outfit. No coins needed!',outfits.map((col,i)=>({label:['Pink','Blue','Mint','Lilac','Sunshine','Peach'][i]+' outfit',button: i===outfitIndex?'Wearing ✓':'Wear',action:()=>{setOutfit(i);panel.style.display='none'}})));
+document.querySelector('#avatar').onclick=()=>openPanel('👗 My Wardrobe','Choose your skin colour and a colourful outfit. No coins needed!',[...skinTones.map((tone,i)=>({label:['Light','Light-medium','Medium','Tan','Deep','Deepest'][i]+' skin tone',button:i===skinIndex?'Selected ✓':'Choose',action:()=>{setSkin(i);document.querySelector('#avatar').click()}})),...outfits.map((col,i)=>({label:['Pink','Blue','Mint','Lilac','Sunshine','Peach'][i]+' outfit',button:i===outfitIndex?'Wearing ✓':'Wear',action:()=>{setOutfit(i);panel.style.display='none'}}))]);
 const unlockedPets=new Set(['Puppy']);
 // Starter life-sim jobs: delivery runs and star-collecting town work.
 function updateWallet(){document.querySelector('#coins').textContent=coins}
@@ -363,7 +363,7 @@ document.querySelector('#furnitureBtn').onclick=()=>{const items=[];if(inside&&a
 const SAVE_KEY='playtopia-save-v1';
 function saveGame(){
  try{
-  const data={score,coins,player:{x:player.position.x,z:player.position.z},outfitIndex,petType,unlockedPets:[...unlockedPets],furniture:furnitureInventory.map(item=>({...item})),ownedHomes:[...ownedHomes],homeLevels:{...homeLevels},playerLevel,ownedCars:[...ownedCars],selectedCar,currentArea,collectedWorldItems:[...collectedWorldItems],stars:stars.map(s=>({x:s.position.x,y:s.position.y,z:s.position.z}))};
+  const data={score,coins,player:{x:player.position.x,z:player.position.z},outfitIndex,skinIndex,petType,unlockedPets:[...unlockedPets],furniture:furnitureInventory.map(item=>({...item})),ownedHomes:[...ownedHomes],homeLevels:{...homeLevels},playerLevel,ownedCars:[...ownedCars],selectedCar,currentArea,collectedWorldItems:[...collectedWorldItems],stars:stars.map(s=>({x:s.position.x,y:s.position.y,z:s.position.z}))};
   localStorage.setItem(SAVE_KEY,JSON.stringify(data));
  }catch(e){console.warn('Could not save Playtopia progress',e)}
 }
@@ -374,7 +374,7 @@ function loadGame(){
   score=Math.max(0,Number(data.score)||0);coins=Math.max(0,Number(data.coins)||0);
   document.querySelector('#score').textContent=score;updateWallet();
   if(data.player){player.position.x=T.MathUtils.clamp(Number(data.player.x)||0,-70,70);player.position.z=T.MathUtils.clamp(Number(data.player.z)||4,-70,70)}
-  if(Number.isInteger(data.outfitIndex)&&data.outfitIndex>=0&&data.outfitIndex<outfits.length)setOutfit(data.outfitIndex);
+  if(Number.isInteger(data.outfitIndex)&&data.outfitIndex>=0&&data.outfitIndex<outfits.length)setOutfit(data.outfitIndex);if(Number.isInteger(data.skinIndex)&&data.skinIndex>=0&&data.skinIndex<skinTones.length)setSkin(data.skinIndex);
   if(Array.isArray(data.unlockedPets)){unlockedPets.clear();data.unlockedPets.filter(x=>['Puppy','Kitty','Bunny','Dolphin','SnowFox','CandyUnicorn'].includes(x)).forEach(x=>unlockedPets.add(x));unlockedPets.add('Puppy')}
   if(['Puppy','Kitty','Bunny','Dolphin','SnowFox','CandyUnicorn'].includes(data.petType)&&unlockedPets.has(data.petType)){scene.remove(pet);petType=data.petType;pet=makePet(petType)}
   if(Number.isInteger(data.playerLevel))playerLevel=Math.max(1,Math.min(50,data.playerLevel));document.querySelector('#level').textContent=playerLevel;if(Array.isArray(data.ownedCars)){ownedCars=['starter',...data.ownedCars.filter(id=>carCatalog.some(car=>car.id===id))];ownedCars=[...new Set(ownedCars)]}if(carCatalog.some(car=>car.id===data.selectedCar))selectedCar=data.selectedCar;if(['town','beach','snow','candy'].includes(data.currentArea))currentArea=data.currentArea;makeCar();syncCar();
