@@ -130,7 +130,7 @@ function makePet(type){
 pet=makePet('Puppy');
 const stars=[],worldCollectibles=[],collectedWorldItems=new Set(),sg=new T.OctahedronGeometry(.48),sm=mat('#ffd34f');function addStar(){const s=new T.Mesh(sg,sm);s.position.set((Math.random()-.5)*28,1+Math.random(),(Math.random()-.5)*38);scene.add(s);stars.push(s)}for(let i=0;i<12;i++)addStar();
 let score=0,coins=0,activeJob=null,jobProgress=0,move={x:0,z:0},vy=0,ground=true;function toast(t){const e=document.querySelector('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>e.style.display='none',1700)}
-document.querySelector('#jump').onpointerdown=()=>{if(ground){vy=8;ground=false}};document.querySelector('#help').onclick=()=>toast(player.position.distanceTo(portal.position)<4?'🌟 You found the portal!':'Find the golden stars around town!');let outfitIndex=0;const skinTones=['#ffe0bd','#f3c79e','#dfa77b','#c6865b','#985b3d','#603a2b'];let skinIndex=0;const outfits=['#ff91ba','#8bbcff','#a5e7c5','#c6a2ff','#ffd16f','#ff9b76'],hair=['#51445c','#6b4938','#d88a42','#e8d7a0','#392c45'];
+document.querySelector('#jump').onpointerdown=()=>{if(ground&&!driving){vy=8;ground=false}};document.querySelector('#help').onclick=()=>toast(player.position.distanceTo(portal.position)<4?'🌟 You found the portal!':'Find the golden stars around town!');let outfitIndex=0;const skinTones=['#ffe0bd','#f3c79e','#dfa77b','#c6865b','#985b3d','#603a2b'];let skinIndex=0;const outfits=['#ff91ba','#8bbcff','#a5e7c5','#c6a2ff','#ffd16f','#ff9b76'],hair=['#51445c','#6b4938','#d88a42','#e8d7a0','#392c45'];
 function setSkin(i){if(!Number.isInteger(i)||i<0||i>=skinTones.length)return;skinIndex=i;head.material.color.set(skinTones[i]);leftHand.material.color.set(skinTones[i]);rightHand.material.color.set(skinTones[i]);saveGame();toast('😊 Skin colour changed!')}
 function setOutfit(i){outfitIndex=i;body.material.color.set(outfits[i]);toast('✨ Outfit changed!')}
 const panel=document.querySelector('#shopPanel'),choices=document.querySelector('#panelChoices');
@@ -413,7 +413,7 @@ function readController(){
  const rx=pad.axes[2]||0,ry=pad.axes[3]||0;cameraLookX=Math.abs(rx)>.14?rx:0;cameraLookY=Math.abs(ry)>.14?ry:0;
  const pressed=i=>!!pad.buttons[i]?.pressed;
  const justPressed=i=>pressed(i)&&!previousButtons[i];
- if(justPressed(0)&&ground){vy=8;ground=false}
+ if(justPressed(0)&&ground&&!driving){vy=8;ground=false}
  if(justPressed(1)){if(inside)leaveHome();else{const h=homes.find(a=>Math.hypot(player.position.x-a.x,player.position.z-(a.z+3.7))<4.2);if(h)enterHome(h)}}
  if(justPressed(2))document.querySelector('#help').click();
  if(justPressed(3))document.querySelector('#avatar').click();
