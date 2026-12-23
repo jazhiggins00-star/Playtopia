@@ -226,7 +226,7 @@ function showSupermarket(){
 function showTrolley(){
  const total=supermarketCart.reduce((sum,item)=>sum+item.price,0);
  const items=supermarketCart.map((item,index)=>({label:item.name+' · '+item.price+' coins',button:'Remove',action:()=>{supermarketCart.splice(index,1);showTrolley()}}));
- items.push({label:'🧾 Checkout total · '+total+' coins',button:'Pay now',action:()=>{if(!supermarketCart.length){toast('Your trolley is empty!');return}if(coins<total){toast('🪙 You need '+(total-coins)+' more coins to pay.');return}coins-=total;const count=supermarketCart.length;supermarketCart=[];updateWallet();saveGame();openPanel('🧾 Checkout complete!','Thank you for shopping at Sunny Supermarket! You bought '+count+' items. Your groceries are ready to take home.',[{label:'🎉 Shopping finished',button:'Done',action:()=>{panel.style.display='none';toast('🛍️ Thanks for shopping!')}}])}}));
+ items.push({label:'🧾 Checkout total · '+total+' coins',button:'Pay now',action:()=>{if(!supermarketCart.length){toast('Your trolley is empty!');return}if(coins<total){toast('🪙 You need '+(total-coins)+' more coins to pay.');return}coins-=total;const count=supermarketCart.length;supermarketCart=[];updateWallet();saveGame();openPanel('🧾 Checkout complete!','Thank you for shopping at Sunny Supermarket! You bought '+count+' items. Your groceries are ready to take home.',[{label:'🎉 Shopping finished',button:'Done',action:()=>{panel.style.display='none';toast('🛍️ Thanks for shopping!')}}])}});
  items.push({label:'↩️ Back to the aisles',button:'Keep shopping',action:()=>showSupermarket()});
  openPanel('🛒 Your Shopping Trolley','Remove anything you do not want, then pay at the checkout.',items);
 }
