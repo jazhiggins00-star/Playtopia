@@ -118,7 +118,7 @@ function makePet(type){
  const g=new T.Group(),fur=type==='Kitty'?'#c4b4e8':type==='Bunny'?'#fff0e8':type==='Dolphin'?'#59cbe8':type==='SnowFox'?'#e8f5ff':type==='CandyUnicorn'?'#ff9ed6':'#f2c18a',face=type==='Kitty'?'#e8ddf8':type==='Bunny'?'#fff7f1':type==='Dolphin'?'#a8efff':type==='SnowFox'?'#ffffff':type==='CandyUnicorn'?'#ffe2f4':'#f6d2a4';
  cube(.72,.48,.82,fur,0,.55,0,g);cube(.62,.62,.58,face,0,.92,.42,g);
  for(const x of [-.25,.25]){
-  const ear=new T.Mesh(type==='Bunny'||type==='SnowFox'||type==='CandyUnicorn'?new T.ConeGeometry(.12,.62,8):new T.ConeGeometry(.14,type==='Kitty'?.48:.38,8),mat(type==='Kitty'?'#a18ac8':type==='Bunny'?'#f4b7c5':type==='SnowFox'?'#dcecff':type==='CandyUnicorn'?'#c6a2ff':type==='Dolphin'?'#39aeca':'#9b684d'));
+  const ear=new T.Mesh(type==='Bunny'||type==='SnowFox'||type==='CandyUnicorn'?new T.ConeGeometry(.12,.62,8):new T.ConeGeometry(.14,type==='Kitty' ? .48 : .38,8),mat(type==='Kitty'?'#a18ac8':type==='Bunny'?'#f4b7c5':type==='SnowFox'?'#dcecff':type==='CandyUnicorn'?'#c6a2ff':type==='Dolphin'?'#39aeca':'#9b684d'));
   ear.position.set(x,type==='Bunny'?1.42:1.27,.42);g.add(ear);
   const eye=new T.Mesh(new T.SphereGeometry(.045,10,8),mat('#493c39'));eye.position.set(x*.55,1,.72);g.add(eye);
  }
@@ -420,7 +420,7 @@ function readController(){
 }
 // Solid-world collision: evaluate current world bounds on every movement step.
 function blockedAt(x,z){
- const radius=driving?.62:.48, feet=player.position.y, head=feet+2.05;
+ const radius=driving ? .62 : .48, feet=player.position.y, head=feet+2.05;
  // Trees use an explicit circular collider so the character cannot pass through either the trunk or canopy.
  if(!inside){
   if(treeColliders.some(t=>(x-t.x)*(x-t.x)+(z-t.z)*(z-t.z)<(t.r+radius)*(t.r+radius)))return true;
