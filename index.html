@@ -20,7 +20,7 @@ const mat=c=>new T.MeshStandardMaterial({color:c,roughness:.9});function cube(w,
 cube(100,.5,100,'#8bd58a',0,-.3,0);cube(8,.08,100,'#e8d8c4',0,0,0);cube(100,.08,7,'#e8d8c4',0,0,0);
 // Little garage building and forecourt.
 const garageBuilding=new T.Group();garageBuilding.position.set(21,0,-10);scene.add(garageBuilding);cube(7,3.4,5,'#8bbcff',0,1.7,0,garageBuilding);cube(7.4,.35,5.4,'#526b9a',0,3.55,0,garageBuilding);cube(3.4,2.4,.18,'#29344e',0,1.2,2.58,garageBuilding);cube(3.1,2.1,.08,'#aee8ff',0,1.15,2.7,garageBuilding);cube(2,.45,.15,'#ffe08a',0,2.8,2.7,garageBuilding);
-function tree(x,z){const g=new T.Group();cube(.4,1,.4,'#a66e4e',0,.5,0,g);const c=new T.Mesh(new T.IcosahedronGeometry(1.1,1),mat('#55bd83'));c.position.y=1.6;c.castShadow=true;g.add(c);g.position.set(x,0,z);scene.add(g)}for(let i=0;i<20;i++)tree((i%2?1:-1)*(9+Math.random()*20),-24+i*2.5);
+const treeColliders=[];function tree(x,z){const g=new T.Group();cube(.4,1,.4,'#a66e4e',0,.5,0,g);const c=new T.Mesh(new T.IcosahedronGeometry(1.1,1),mat('#55bd83'));c.position.y=1.6;c.castShadow=true;g.add(c);g.position.set(x,0,z);scene.add(g);treeColliders.push({x,z,r:1.12})}for(let i=0;i<20;i++)tree((i%2?1:-1)*(9+Math.random()*20),-24+i*2.5);
 function house(x,z,c){const g=new T.Group();cube(5,3,4,c,0,1.5,0,g);const r=new T.Mesh(new T.ConeGeometry(3.5,2,4),mat('#ff987b'));r.rotation.y=Math.PI/4;r.position.y=4;r.castShadow=true;g.add(r);cube(1,1.7,.1,'#93634f',0,.85,2,g);for(const x of [-1.4,1.4])cube(.8,.8,.1,'#a9eaff',x,2,2,g);g.position.set(x,0,z);scene.add(g)}house(-11,-8,'#ffb6ce');house(11,-9,'#ffd27e');house(-12,10,'#aebdff');house(12,11,'#a6e7d4');
 /* PLAYTOPIA TOWN EXPANSION */
 function road(w,d,x,z,color='#e8d8c4'){cube(w,.1,d,color,x,.015,z)}
@@ -417,6 +417,8 @@ function readController(){
 // Solid-world collision: evaluate current world bounds on every movement step.
 function blockedAt(x,z){
  const radius=driving?.62:.48, feet=player.position.y, head=feet+2.05;
+ // Trees use an explicit circular collider so the character cannot pass through either the trunk or canopy.
+ if(!inside&&treeColliders.some(t=>(x-t.x)*(x-t.x)+(z-t.z)*(z-t.z)<(t.r+radius)*(t.r+radius)))return true;
  const probe=new T.Vector3(x,feet+1,z);let blocked=false;
  scene.updateMatrixWorld(true);
  scene.traverse(o=>{
